@@ -1111,4 +1111,9 @@
     <string name="mary_context_sequence_note">顺序为预算估算计入顺序，并非服务端序列化顺序；不含未发送草稿。</string>
     <string name="mary_context_saturated">估算已达上限，分类比例不可用</string>
     <string name="mary_context_empty">尚无上下文内容</string>
+    <string name="lyric_display_priority">歌词显示优先级</string>
+    <string name="lyric_display_priority_desc">使用词幕时生效。优先模式覆盖下方显示模式；没有翻译的歌词行自动显示原文。</string>
+    <string name="lyric_priority_manual">按下方显示模式</string>
+    <string name="lyric_priority_translation">翻译优先，无翻译显示原文</string>
+    <string name="lyric_priority_original">仅原文</string>
 </resources>

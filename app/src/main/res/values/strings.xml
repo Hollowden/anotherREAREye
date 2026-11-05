@@ -1111,4 +1111,9 @@
     <string name="mary_context_sequence_note">Order follows budget estimation, not exact provider serialization. Unsent draft excluded.</string>
     <string name="mary_context_saturated">Estimate limit reached; composition proportions unavailable</string>
     <string name="mary_context_empty">No context content</string>
+    <string name="lyric_display_priority">Lyric display priority</string>
+    <string name="lyric_display_priority_desc">Overrides the display mode for Lyricon. Translation priority falls back to original for each line without translation.</string>
+    <string name="lyric_priority_manual">Use display mode below</string>
+    <string name="lyric_priority_translation">Translation first, otherwise original</string>
+    <string name="lyric_priority_original">Original only</string>
 </resources>

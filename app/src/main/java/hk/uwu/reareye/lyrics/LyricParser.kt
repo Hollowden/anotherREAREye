@@ -33,6 +33,7 @@ class LyricParser {
         song: Song?,
         displayMode: Int,
         showArtistBeforeFirstLine: Boolean = false,
+        displayPriority: Int = 0,
     ): String {
         if (song == null) return ""
         val builder = StringBuilder()
@@ -54,7 +55,7 @@ class LyricParser {
 
         sortedLyrics.forEach { line ->
             val timestamp = formatTimestamp(line.begin)
-            line.toLrcTexts(displayMode).forEach { text ->
+            line.toLrcTexts(displayMode, displayPriority).forEach { text ->
                 builder.append('[')
                     .append(timestamp)
                     .append(']')
@@ -97,11 +98,19 @@ class LyricParser {
         }
     }
 
-    private fun RichLyricLine.toLrcTexts(displayMode: Int): List<String> {
+    private fun RichLyricLine.toLrcTexts(displayMode: Int, displayPriority: Int): List<String> {
         val main = resolveText(text, words)
         val secondaryText = resolveText(secondary, secondaryWords)
         val translationText = resolveText(translation, translationWords)
         val romaText = normalizeText(roma)
+
+        if (displayPriority == 1) {
+            return if (translationText.isNotBlank()) listOf(translationText)
+            else listOf(main, secondaryText).filter { it.isNotBlank() }
+        }
+        if (displayPriority == 2) {
+            return listOf(main, secondaryText).filter { it.isNotBlank() }
+        }
 
         val result = mutableListOf<String>()
 

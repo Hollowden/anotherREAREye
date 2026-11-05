@@ -680,6 +680,7 @@ class LyriconHook : RoxyHooker() {
                         song.id
                         val lrc = lyricParser.toLrc(
                             song = song,
+                            displayPriority = hookPrefs.getInt(ConfigKeys.LYRIC_DISPLAY_PRIORITY, 0),
                             displayMode = hookPrefs.getInt(
                                 ConfigKeys.LYRIC_DISPLAY_MODE,
                                 ConfigKeys.LYRIC_DISPLAY_MODE_DEFAULT,

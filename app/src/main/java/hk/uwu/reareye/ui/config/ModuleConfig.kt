@@ -109,6 +109,7 @@ object ConfigKeys {
     const val GALLERY_ENABLE_PRINT = "gallery_enable_print"
     const val GALLERY_ENABLE_PRIVACY_WATERMARK = "gallery_enable_un_privacy_watermark"
 
+    const val LYRIC_DISPLAY_PRIORITY = "lyric_display_priority"
     const val LYRIC_DISPLAY_MODE = "lyric_display_mode"
     val LYRIC_DISPLAY_MODE_DEFAULT = LyricParser.DisplayMode.ORIGINAL.mask or
             LyricParser.DisplayMode.TRANSLATION.mask or
@@ -497,6 +498,19 @@ val REAREyeConfig = listOf(
                 titleRes = R.string.subcategory_lyrics,
                 descriptionRes = R.string.subcategory_lyrics_desc,
                 children = listOf(
+                    ConfigItem(
+                        key = ConfigKeys.LYRIC_DISPLAY_PRIORITY,
+                        titleRes = R.string.lyric_display_priority,
+                        descriptionRes = R.string.lyric_display_priority_desc,
+                        type = ConfigType.EnumSingleSelect(
+                            defaultValue = 0,
+                            options = listOf(
+                                ConfigType.EnumOption(titleRes = R.string.lyric_priority_manual, value = 0),
+                                ConfigType.EnumOption(titleRes = R.string.lyric_priority_translation, value = 1),
+                                ConfigType.EnumOption(titleRes = R.string.lyric_priority_original, value = 2),
+                            ),
+                        )
+                    ),
                     ConfigItem(
                         key = ConfigKeys.LYRIC_DISPLAY_MODE,
                         titleRes = R.string.lyric_display_mode,
