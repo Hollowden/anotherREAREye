@@ -8,6 +8,7 @@ import androidx.compose.material.icons.rounded.Movie
 import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.ui.graphics.vector.ImageVector
 import hk.uwu.reareye.R
@@ -35,6 +36,18 @@ internal val MoreHiddenConfigKeys = setOf(
 )
 
 internal val MoreConfigGroups = listOf(
+    MoreConfigGroup(
+        id = "rear_wake",
+        titleRes = R.string.config_more_rear_wake_title,
+        descriptionRes = R.string.config_more_rear_wake_desc,
+        icon = Icons.Rounded.PowerSettingsNew,
+        itemKeys = listOf(
+            ConfigKeys.HOOK_SUBSCREEN_OFF_WHEN_MAIN_ON,
+            ConfigKeys.HOOK_SUBSCREEN_WAKE_ONLY_WHEN_REAR_FACING_UP,
+            ConfigKeys.HOOK_SUBSCREEN_TRIPLE_TAP_TOGGLE,
+            ConfigKeys.SUBSCREEN_MANUAL_WAKE_TIMEOUT_SEC,
+        ),
+    ),
     MoreConfigGroup(
         id = "apps_runtime",
         titleRes = R.string.config_more_apps_runtime_title,

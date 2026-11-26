@@ -7,7 +7,7 @@ pluginManagement {
         }
     }
     repositories {
-        maven("https://jitpack.io")
+        maven("https://jitpack.io") { content { includeGroupByRegex("com\\.github.*") } }
         gradlePluginPortal()
         google()
         mavenCentral()
@@ -18,10 +18,10 @@ dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         mavenLocal()
-        maven("https://jitpack.io")
-        maven("https://repo.fastmcmirror.org/content/repositories/releases/")
-        google()
+        maven("https://jitpack.io") { content { includeGroupByRegex("com\\.github.*") } }
+        google() { content { includeGroupByRegex("androidx.*"); includeGroupByRegex("com\\.android.*"); includeGroupByRegex("com\\.google.*") } }
         mavenCentral()
+        maven("https://repo.fastmcmirror.org/content/repositories/releases/")
     }
 }
 

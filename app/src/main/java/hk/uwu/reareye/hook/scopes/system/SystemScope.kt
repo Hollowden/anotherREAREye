@@ -7,11 +7,11 @@ import hk.uwu.reareye.hook.scopes.system.modules.BackgroundWhitelistModule
 import hk.uwu.reareye.hook.scopes.system.modules.CustomBoundsCompatModule
 import hk.uwu.reareye.hook.scopes.system.modules.DisableRearScreenCoverHook
 import hk.uwu.reareye.hook.scopes.system.modules.DisableSubScreenDoubleTapSleepHook
-import hk.uwu.reareye.hook.scopes.system.modules.DisableSubScreenDoubleTapWakeHook
 import hk.uwu.reareye.hook.scopes.system.modules.DisableSubScreenHighLoadModeHook
 import hk.uwu.reareye.hook.scopes.system.modules.ExternalDisplayLaunchUnlockModule
 import hk.uwu.reareye.hook.scopes.system.modules.NativeEnvWriterHook
 import hk.uwu.reareye.hook.scopes.system.modules.RearScreenActivityWhitelistModule
+import hk.uwu.reareye.hook.scopes.system.modules.SubScreenWakeControlHook
 import hk.uwu.reareye.hook.scopes.system.modules.TopResumedActivityFixHook
 import hk.uwu.reareye.hook.scopes.system.modules.misc.GMSUnlockModule
 import hk.uwu.reareye.hook.scopes.system.modules.misc.SignaturePermissionWhitelistModule
@@ -35,7 +35,9 @@ class SystemScope : RoxyHooker(), Scope {
             add(BackgroundWhitelistModule())
             add(DisableRearScreenCoverHook())
             add(DisableSubScreenDoubleTapSleepHook())
-            add(DisableSubScreenDoubleTapWakeHook())
+            // SubScreenWakeControlHook 已整合原 DisableSubScreenDoubleTapWakeHook 的白名单逻辑，
+            // 避免对 DualScreenCoverManager.isScreenSkippedWakeup 注册双 KEEP Hook 产生冲突。
+            add(SubScreenWakeControlHook())
             add(DisableSubScreenHighLoadModeHook())
             add(ActivityHostTaskConfigurationHook())
             add(CustomBoundsCompatModule())

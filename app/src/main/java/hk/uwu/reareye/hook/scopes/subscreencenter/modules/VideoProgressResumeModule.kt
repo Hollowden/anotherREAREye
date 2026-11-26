@@ -17,8 +17,12 @@ import hk.uwu.roxyhook.PackageScope
 import hk.uwu.roxyhook.RoxyHooker
 import org.luckypray.dexkit.DexKitCacheBridge
 import org.luckypray.dexkit.annotations.DexKitExperimentalApi
+import java.lang.reflect.Field
+import java.lang.reflect.Method
 import java.util.Collections
+import java.util.Optional
 import java.util.WeakHashMap
+import java.util.concurrent.ConcurrentHashMap
 
 @OptIn(DexKitExperimentalApi::class)
 class VideoProgressResumeModule : RoxyHooker() {
@@ -185,7 +189,18 @@ class VideoProgressResumeModule : RoxyHooker() {
                     parameterCount = 0
                 }.hook {
                     before {
-                        VideoProgressStore.save(instance, isMoreDebugEnabled())
+                        if (!hookPrefs.getBoolean(
+                                ConfigKeys.HOOK_VIDEO_WALLPAPER_RESUME_PROGRESS,
+                                false
+                            )
+                        ) {
+                            return@before
+                        }
+                        VideoProgressStore.save(
+                            view = instance,
+                            debugEnabled = isMoreDebugEnabled(),
+                            onlyIfPlaying = methodName == "pause",
+                        )
                     }
                 }
             }.onFailure { YLog.warn(it) }
@@ -198,6 +213,13 @@ class VideoProgressResumeModule : RoxyHooker() {
                 returnType = Void.TYPE
             }.hook {
                 before {
+                    if (!hookPrefs.getBoolean(
+                            ConfigKeys.HOOK_VIDEO_WALLPAPER_RESUME_PROGRESS,
+                            false
+                        )
+                    ) {
+                        return@before
+                    }
                     VideoProgressStore.save(instance, isMoreDebugEnabled())
                 }
             }
@@ -286,6 +308,13 @@ class VideoProgressResumeModule : RoxyHooker() {
                 parameterCount = 0
             }.hook {
                 before {
+                    if (!hookPrefs.getBoolean(
+                            ConfigKeys.HOOK_VIDEO_WALLPAPER_RESUME_PROGRESS,
+                            false
+                        )
+                    ) {
+                        return@before
+                    }
                     VideoProgressStore.save(instance, isMoreDebugEnabled())
                 }
             }
@@ -466,6 +495,9 @@ class VideoProgressResumeModule : RoxyHooker() {
 
         private val states = Collections.synchronizedMap(WeakHashMap<Any, VideoState>())
         private val liveViews = Collections.newSetFromMap(WeakHashMap<Any, Boolean>())
+        private val noArgMethodCache = ConcurrentHashMap<Pair<Class<*>, String>, Optional<Method>>()
+        private val intArgMethodCache = ConcurrentHashMap<Pair<Class<*>, String>, Optional<Method>>()
+        private val fieldCache = ConcurrentHashMap<Pair<Class<*>, String>, Optional<Field>>()
 
         fun register(view: Any?) {
             if (view != null) liveViews.add(view)
@@ -492,8 +524,11 @@ class VideoProgressResumeModule : RoxyHooker() {
             }
         }
 
-        fun save(view: Any?, debugEnabled: Boolean) {
+        fun save(view: Any?, debugEnabled: Boolean, onlyIfPlaying: Boolean = false) {
             if (view == null) return
+            if (onlyIfPlaying && !view.callBooleanMethod("isPlaying")) {
+                return
+            }
             register(view)
             runCatching {
                 val position = view.callIntMethod("getCurrentPosition")
@@ -527,6 +562,9 @@ class VideoProgressResumeModule : RoxyHooker() {
         fun clear() {
             states.clear()
             liveViews.clear()
+            noArgMethodCache.clear()
+            intArgMethodCache.clear()
+            fieldCache.clear()
         }
 
         fun armResetGuard(debugEnabled: Boolean, reason: String): Boolean {
@@ -594,12 +632,7 @@ class VideoProgressResumeModule : RoxyHooker() {
 
         fun readVideoHolder(videoElement: Any?): Any? {
             if (videoElement == null) return null
-            return runCatching {
-                videoElement.asResolver().firstField {
-                    name = "mView"
-                    superclass()
-                }.get()
-            }.getOrNull()
+            return videoElement.readFieldValue("mView")
         }
 
         private fun restoreOne(view: Any?, debugEnabled: Boolean, reason: String) {
@@ -617,11 +650,7 @@ class VideoProgressResumeModule : RoxyHooker() {
                     currentPosition > 0 &&
                     currentPosition >= state.position - RESTORE_POSITION_TOLERANCE_MS
                 ) {
-                    view.asResolver().firstMethod {
-                        name = "start"
-                        parameterCount = 0
-                        superclass()
-                    }.invoke()
+                    view.callNoArgMethod("start")
                     state.wantResume = false
                     state.resetGuardUntil = maxOf(
                         state.resetGuardUntil,
@@ -636,16 +665,8 @@ class VideoProgressResumeModule : RoxyHooker() {
                     return@runCatching
                 }
 
-                view.asResolver().firstMethod {
-                    name = "seekTo"
-                    parameterCount = 1
-                    superclass()
-                }.invoke(state.position)
-                view.asResolver().firstMethod {
-                    name = "start"
-                    parameterCount = 0
-                    superclass()
-                }.invoke()
+                view.callIntArgMethod("seekTo", state.position)
+                view.callNoArgMethod("start")
                 state.wantResume = false
                 state.resetGuardUntil =
                     maxOf(state.resetGuardUntil, System.currentTimeMillis() + RESET_SEEK_GUARD_MS)
@@ -678,31 +699,77 @@ class VideoProgressResumeModule : RoxyHooker() {
 
             val dataSource = view.readFieldValue("mDataSource") ?: return null
             val sourcePath = runCatching {
-                dataSource.asResolver().firstMethod {
-                    name = "getPath"
-                    parameterCount = 0
-                    superclass()
-                }.invoke<String?>()
+                dataSource.callNoArgMethod("getPath") as? String
             }.getOrNull()
             if (!sourcePath.isNullOrBlank()) return "source:$sourcePath"
 
             return "source:${System.identityHashCode(dataSource)}"
         }
 
+        private fun findNoArgMethod(clazz: Class<*>, name: String): Method? {
+            return noArgMethodCache.computeIfAbsent(clazz to name) { (cls, methodName) ->
+                var cur: Class<*>? = cls
+                var found: Method? = null
+                while (cur != null && found == null) {
+                    found = runCatching { cur.getDeclaredMethod(methodName) }.getOrNull()
+                    cur = cur.superclass
+                }
+                found?.isAccessible = true
+                Optional.ofNullable(found)
+            }.orElse(null)
+        }
+
+        private fun findIntArgMethod(clazz: Class<*>, name: String): Method? {
+            return intArgMethodCache.computeIfAbsent(clazz to name) { (cls, methodName) ->
+                var cur: Class<*>? = cls
+                var found: Method? = null
+                while (cur != null && found == null) {
+                    found = runCatching {
+                        cur.getDeclaredMethod(methodName, Int::class.javaPrimitiveType)
+                    }.getOrNull()
+                    cur = cur.superclass
+                }
+                found?.isAccessible = true
+                Optional.ofNullable(found)
+            }.orElse(null)
+        }
+
+        private fun findField(clazz: Class<*>, name: String): Field? {
+            return fieldCache.computeIfAbsent(clazz to name) { (cls, fieldName) ->
+                var cur: Class<*>? = cls
+                var found: Field? = null
+                while (cur != null && found == null) {
+                    found = runCatching { cur.getDeclaredField(fieldName) }.getOrNull()
+                    cur = cur.superclass
+                }
+                found?.isAccessible = true
+                Optional.ofNullable(found)
+            }.orElse(null)
+        }
+
+        private fun Any.callNoArgMethod(name: String): Any? {
+            val method = findNoArgMethod(javaClass, name) ?: return null
+            return method.invoke(this)
+        }
+
+        private fun Any.callIntArgMethod(name: String, arg: Int): Any? {
+            val method = findIntArgMethod(javaClass, name) ?: return null
+            return method.invoke(this, arg)
+        }
+
+        private fun Any.callBooleanMethod(name: String): Boolean {
+            return runCatching {
+                (callNoArgMethod(name) as? Boolean) ?: false
+            }.getOrDefault(false)
+        }
+
         private fun Any.callIntMethod(name: String): Int {
-            return asResolver().firstMethod {
-                this.name = name
-                parameterCount = 0
-                superclass()
-            }.invoke<Int>() ?: 0
+            return (callNoArgMethod(name) as? Int) ?: 0
         }
 
         private fun Any.readFieldValue(name: String): Any? {
             return runCatching {
-                asResolver().firstField {
-                    this.name = name
-                    superclass()
-                }.get()
+                findField(javaClass, name)?.get(this)
             }.getOrNull()
         }
     }

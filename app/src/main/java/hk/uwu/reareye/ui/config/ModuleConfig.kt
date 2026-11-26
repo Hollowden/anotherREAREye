@@ -127,6 +127,12 @@ object ConfigKeys {
         "enable_take_over_builtin_lyric_handling"
 
     const val HOOK_DISABLE_REAR_SCREEN_COVER = "enable_hook_rear_screen_cover"
+    const val HOOK_SUBSCREEN_OFF_WHEN_MAIN_ON = "enable_subscreen_off_when_main_on"
+    const val HOOK_SUBSCREEN_WAKE_ONLY_WHEN_REAR_FACING_UP =
+        "enable_subscreen_wake_only_when_rear_facing_up"
+    const val HOOK_SUBSCREEN_TRIPLE_TAP_TOGGLE = "enable_subscreen_triple_tap_toggle"
+    const val SUBSCREEN_MANUAL_WAKE_TIMEOUT_SEC = "subscreen_manual_wake_timeout_sec"
+    const val SUBSCREEN_MANUAL_WAKE_TIMEOUT_SEC_DEFAULT = 10f
     const val SUBSCREEN_DOUBLE_TAP_SLEEP_DISABLED_APPS =
         "subscreen_double_tap_sleep_disabled_apps"
     const val SUBSCREEN_DOUBLE_TAP_WAKE_DISABLED_APPS =
@@ -388,6 +394,40 @@ val REAREyeConfig = listOf(
                 titleRes = R.string.cfg_disable_rear_screen_cover,
                 descriptionRes = R.string.cfg_disable_rear_screen_cover_desc,
                 type = ConfigType.BooleanVal(defaultValue = false)
+            ),
+            ConfigItem(
+                key = ConfigKeys.HOOK_SUBSCREEN_OFF_WHEN_MAIN_ON,
+                titleRes = R.string.cfg_subscreen_off_when_main_on,
+                descriptionRes = R.string.cfg_subscreen_off_when_main_on_desc,
+                type = ConfigType.BooleanVal(defaultValue = false)
+            ),
+            ConfigItem(
+                key = ConfigKeys.HOOK_SUBSCREEN_WAKE_ONLY_WHEN_REAR_FACING_UP,
+                titleRes = R.string.cfg_subscreen_wake_only_rear_up,
+                descriptionRes = R.string.cfg_subscreen_wake_only_rear_up_desc,
+                type = ConfigType.BooleanVal(defaultValue = true)
+            ),
+            ConfigItem(
+                key = ConfigKeys.HOOK_SUBSCREEN_TRIPLE_TAP_TOGGLE,
+                titleRes = R.string.cfg_subscreen_triple_tap_toggle,
+                descriptionRes = R.string.cfg_subscreen_triple_tap_toggle_desc,
+                type = ConfigType.BooleanVal(defaultValue = false)
+            ),
+            ConfigItem(
+                key = ConfigKeys.SUBSCREEN_MANUAL_WAKE_TIMEOUT_SEC,
+                titleRes = R.string.cfg_subscreen_manual_wake_timeout,
+                descriptionRes = R.string.cfg_subscreen_manual_wake_timeout_desc,
+                type = ConfigType.FloatSlider(
+                    defaultValue = ConfigKeys.SUBSCREEN_MANUAL_WAKE_TIMEOUT_SEC_DEFAULT,
+                    minValue = 0f,
+                    maxValue = 60f,
+                    steps = 59,
+                    decimalPlaces = 0,
+                    valueFormatter = { value ->
+                        val seconds = value.roundToInt()
+                        if (seconds <= 0) "∞" else "${seconds}s"
+                    },
+                )
             ),
             ConfigItem(
                 key = ConfigKeys.SUBSCREEN_DOUBLE_TAP_SLEEP_DISABLED_APPS,

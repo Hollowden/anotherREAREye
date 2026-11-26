@@ -135,6 +135,16 @@
     <string name="config_tab_components">组件</string>
     <string name="config_tab_wallpapers">壁纸</string>
     <string name="config_tab_more">更多</string>
+    <string name="config_more_rear_wake_title">背屏唤醒</string>
+    <string name="config_more_rear_wake_desc">主屏亮灭联动关闭背屏、覆盖渐暗彻底关屏、双击三态切换及手动唤醒超时</string>
+    <string name="cfg_subscreen_off_when_main_on">主屏亮屏时保持背屏关闭</string>
+    <string name="cfg_subscreen_off_when_main_on_desc">主屏亮起时强制彻底关闭背屏（跳过息屏常亮）以降低功耗，主屏熄灭后恢复背屏自然开启；主屏亮屏期间双击背屏可临时亮屏查看</string>
+    <string name="cfg_subscreen_wake_only_rear_up">主屏息屏时仅背屏朝上才自动亮屏</string>
+    <string name="cfg_subscreen_wake_only_rear_up_desc">主屏熄灭后通过重力传感器短时（最多 4 秒）判断手机朝向：若正面朝上未翻面，保持背屏彻底关闭且自动注销传感器（零待机功耗）；若已翻面或 4 秒内翻至背屏朝上，自动唤醒背屏（随时可双击背屏唤醒）</string>
+    <string name="cfg_subscreen_triple_tap_toggle">背屏覆盖彻底关闭与双击三态切换</string>
+    <string name="cfg_subscreen_triple_tap_toggle_desc">用手掌覆盖背屏时平滑渐暗后彻底关闭背屏（跳过息屏常亮）；双击背屏在「亮屏→暗屏」「暗屏→亮屏」「熄屏→亮屏」间丝滑切换（主屏亮屏与灭屏时均可用）</string>
+    <string name="cfg_subscreen_manual_wake_timeout">主屏亮屏时背屏双击唤醒超时</string>
+    <string name="cfg_subscreen_manual_wake_timeout_desc">主屏亮屏期间双击唤醒背屏后，无操作超过设定秒数将自动彻底关闭背屏（触摸背屏会自动重置计时；覆盖背屏可立刻关闭；设为 ∞ 表示不自动关闭）</string>
     <string name="config_more_apps_runtime_title">应用与运行</string>
     <string name="config_more_apps_runtime_desc">应用打开、后台驻留、锁屏保持、显示边界和交互适配</string>
     <string name="config_more_notifications_route_title">通知与路由</string>

@@ -135,6 +135,16 @@
     <string name="config_tab_components">Components</string>
     <string name="config_tab_wallpapers">Wallpapers</string>
     <string name="config_tab_more">More</string>
+    <string name="config_more_rear_wake_title">Rear-screen wake</string>
+    <string name="config_more_rear_wake_desc">Keep rear screen off when main is on, palm-cover fade to hard off, double-tap 3-state wake/dim, and auto-off timeout</string>
+    <string name="cfg_subscreen_off_when_main_on">Keep rear screen off when main is on</string>
+    <string name="cfg_subscreen_off_when_main_on_desc">Force rear screen fully off (bypassing AOD) while main screen is awake to save power, and naturally wake rear screen when main turns off; double-tap rear to peek anytime</string>
+    <string name="cfg_subscreen_wake_only_rear_up">Only auto-wake rear when facing up on main sleep</string>
+    <string name="cfg_subscreen_wake_only_rear_up_desc">Briefly samples gravity (up to 4s) when main screen turns off: keeps rear screen fully off if phone stays face-up and unregisters immediately (zero idle drain); wakes rear automatically once flipped rear-up (double-tap still wakes anytime)</string>
+    <string name="cfg_subscreen_triple_tap_toggle">Palm-cover hard off &amp; double-tap 3-state toggle</string>
+    <string name="cfg_subscreen_triple_tap_toggle_desc">Cover the rear screen to smoothly fade and turn it fully off (bypassing AOD); double-tap cycles Bright→Dim, Dim→Bright, and Fully Off→Bright (works whether main screen is on or off)</string>
+    <string name="cfg_subscreen_manual_wake_timeout">Manual double-tap wake auto-off timeout</string>
+    <string name="cfg_subscreen_manual_wake_timeout_desc">When rear screen is double-tap woken while main screen is on, automatically turn it fully off after this idle duration (touching rear resets timer; covering rear turns it off immediately; ∞ disables auto-off)</string>
     <string name="config_more_apps_runtime_title">Apps and runtime</string>
     <string name="config_more_apps_runtime_desc">App launching, background activity, lock screen, display bounds and interaction</string>
     <string name="config_more_notifications_route_title">Notifications and routes</string>
